@@ -27,11 +27,11 @@ jobs:
           gradle-version: '9.7.1'
 
       - name: Build mod
-        run: gradle build
+        run: gradle -p nextechdlc-26.3 build
 
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
           name: NextechDLC-JAR
-          path: build/libs/*.jar
+          path: nextechdlc-26.3/build/libs/*.jar
           if-no-files-found: error
