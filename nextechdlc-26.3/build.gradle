@@ -1,0 +1,60 @@
+plugins {
+    // NOTE: plain "net.fabricmc.fabric-loom" (not "fabric-loom-remap") is the
+    // id used for Minecraft 26.1+ since those versions ship unobfuscated.
+    // Confirm this id still works for your exact Loom 1.17.20 install; if
+    // Gradle reports the plugin isn't found, check
+    // https://docs.fabricmc.net/develop/loom/ for the current id, since this
+    // non-remap split is new as of 26.x and could still be renamed.
+    id 'net.fabricmc.fabric-loom' version "${project.loom_version}"
+    id 'maven-publish'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+repositories {
+    // Add repositories to retrieve artifacts from in here.
+    // You should only use this when depending on other mods because
+    // Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
+    // See https://docs.gradle.org/current/userguide/declaring_repositories.html
+    // for more information about repositories.
+}
+
+dependencies {
+    // To change the versions see the gradle.properties file
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    // 26.x: no mappings{} line - Mojang official mappings are used directly
+    // because Minecraft 26.x ships unobfuscated (no Yarn mappings exist).
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+}
+
+java {
+    // 26.x toolchain requires JDK 25.
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.encoding = "UTF-8"
+    it.options.release = 25
+}
+
+processResources {
+    inputs.property "version", project.version
+
+    filesMatching("fabric.mod.json") {
+        expand "version": project.version
+    }
+}
+
+jar {
+    from("LICENSE") {
+        rename { "${it}_${project.base.archivesName.get()}" }
+    }
+}

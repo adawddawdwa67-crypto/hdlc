@@ -1,0 +1,46 @@
+НЕПОДТВЕРЖДЁННЫЕ ВЕЩИ В ЭТОМ ПОРТЕ — ЧТО ИМЕННО И КАК ПРОВЕРИТЬ
+================================================================
+
+У меня нет доступа к реальному client jar 26.3 (нет интернета к сессии
+Mojang/нет самого файла), поэтому часть имён полей я взял по аналогии
+с уже подтверждёнными в реальных портах других модов на 26.3, а не
+вычитал напрямую из байткода. Это именно то, что нужно проверить
+ПЕРВЫМ ДЕЛОМ после `./gradlew build`.
+
+1) InputConstants.KEY_R, KEY_F12, KEY_DELETE
+   Подтверждено по реальным портам (LiquidBounce PR #9352): KEY_RSHIFT
+   и KEY_M существуют и называются именно так. KEY_R/KEY_F12/KEY_DELETE
+   я не видел лично — они написаны по той же схеме именования, но
+   возможно отличаются (например в SDL есть отдельно KEY_KP_DELETE).
+
+   Как проверить руками:
+     1. После первого ./gradlew build зайди в
+        ~/.gradle/caches/fabric-loom/<версия>/minecraft-merged-26.3.jar
+        (Loom распакует и смаппит классы туда).
+     2. javap -p -c com/mojang/blaze3d/platform/InputConstants.class \
+          | grep "KEY_"
+     3. Сверь вывод со списком, который реально использует код:
+        KEY_R, KEY_RSHIFT, KEY_F12, KEY_DELETE.
+     4. Если какого-то имени нет — в выводе будет похожее
+        (KEY_DEL, KEY_KP_DELETE и т.п.), просто замени имя константы
+        в Nextech.java на правильное, остальной код не трогается.
+
+2) InputConstants.MOUSE_BUTTON_MIDDLE — используется только как
+   комментарий/объяснение в коде, сам код читает
+   Minecraft.getInstance().mouseHandler.isMiddlePressed(), который не
+   зависит от этих констант. Проверять не обязательно, но если хочешь
+   убедиться: javap -p net/minecraft/client/MouseHandler.class
+
+3) Screen#render(GuiGraphicsExtractor, int, int, float) в FriendListScreen.java
+   Сигнатура взята по аналогии с тем, как твой же декомпилированный
+   26.2 код уже использовал GuiGraphicsExtractor для HUD. Прайм 26.2->26.3
+   не упоминает удаление/переименование Screen, EditBox или Button —
+   только добавленные перегрузки у GuiGraphicsExtractor. Если компиляция
+   FriendListScreen.java упадёт на @Override render(...), проверь:
+     javap -p net/minecraft/client/gui/screens/Screen.class | grep render
+   и подставь реальную сигнатуру.
+
+Всё остальное (HudElementRegistry, Identifier.fromNamespaceAndPath,
+ClientTickEvents, DataComponents.CONSUMABLE, GameMode.attack) взято
+напрямую из твоего же рабочего 26.2 кода без изменений — primer
+26.2->26.3 не упоминает их слом.

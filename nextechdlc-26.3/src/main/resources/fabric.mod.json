@@ -1,0 +1,15 @@
+{
+	"schemaVersion": 1,
+	"id": "nextechdlc",
+	"version": "${version}",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["nextech.dlc.Nextech"]
+	},
+	"depends": {
+		"fabricloader": ">=0.19.3",
+		"minecraft": "~26.3",
+		"fabric-api": "*",
+		"java": ">=25"
+	}
+}
