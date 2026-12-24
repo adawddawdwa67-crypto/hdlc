@@ -5,7 +5,7 @@ plugins {
     // Gradle reports the plugin isn't found, check
     // https://docs.fabricmc.net/develop/loom/ for the current id, since this
     // non-remap split is new as of 26.x and could still be renamed.
-    id 'net.fabricmc.fabric-loom' version "${project.loom_version}"
+    id 'net.fabricmc.fabric-loom' version '1.17.20'
     id 'maven-publish'
 }
 
