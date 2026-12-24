@@ -217,9 +217,8 @@ public class Nextech implements ClientModInitializer {
       // --- CONFIRMED: InputConstants.KEY_RSHIFT (cited in LiquidBounce 26.3 PR) ---
       boolean rshiftPressed = InputConstants.isKeyDown(InputConstants.KEY_RSHIFT);
       if (rshiftPressed && !wasRShiftPressed) {
-         if (client.gui.screen() == null) {
-    client.gui.setScreen(new FriendListScreen());
-}
+         if (client.screen == null) {
+            client.setScreen(new FriendListScreen());
          }
       }
       wasRShiftPressed = rshiftPressed;
