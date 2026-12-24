@@ -11,6 +11,8 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.StartT
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.KeyMapping;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -67,8 +69,11 @@ public class Nextech implements ClientModInitializer {
    private static long lastHitTime = 0L;
    private static int attackCounter = 0;
    private static boolean enabled = false;
-   private static boolean wasRKeyPressed = false;
-   private static boolean wasRShiftPressed = false;
+   private static final KeyMapping.Category KEY_CATEGORY = KeyMapping.Category.register(
+      Identifier.fromNamespaceAndPath("nextechdlc", "main")
+   );
+   private static KeyMapping toggleTriggerbotKey;
+   private static KeyMapping openFriendsKey;
    private static boolean wasMiddleMousePressed = false;
    // NOTE: friends is also mutated from the GUI (FriendListScreen) on the
    // render thread via button callbacks, which on Fabric/vanilla always run
@@ -83,6 +88,18 @@ public class Nextech implements ClientModInitializer {
    private static double delayVariance = 8.0;
 
    public void onInitializeClient() {
+      toggleTriggerbotKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+         "key.nextechdlc.toggle_triggerbot",
+         InputConstants.Type.KEYBOARD,
+         InputConstants.KEY_R,
+         KEY_CATEGORY
+      ));
+      openFriendsKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+         "key.nextechdlc.open_friends",
+         InputConstants.Type.KEYBOARD,
+         InputConstants.KEY_RSHIFT,
+         KEY_CATEGORY
+      ));
       this.initializeHud();
       ClientTickEvents.START_CLIENT_TICK.register((StartTick) client -> {
          if (enabled && shouldSendPacket && pendingPacketTarget != null && mc.player != null && mc.gameMode != null) {
@@ -204,25 +221,16 @@ public class Nextech implements ClientModInitializer {
    }
 
    private static void handleKeybinds(Minecraft client) {
-      // --- UNVERIFIED FIELD NAMES: KEY_R ---
-      // InputConstants.KEY_R is assumed to exist by naming convention
-      // (KEY_RSHIFT and KEY_M are confirmed in real 26.3 ports). Confirm with
-      // javap before relying on this in a release build.
-      boolean rPressed = InputConstants.isKeyDown(InputConstants.KEY_R);
-      if (rPressed && !wasRKeyPressed) {
+      while (toggleTriggerbotKey.consumeClick()) {
          enabled = !enabled;
          sendNotification(enabled);
       }
-      wasRKeyPressed = rPressed;
 
-      // --- CONFIRMED: InputConstants.KEY_RSHIFT (cited in LiquidBounce 26.3 PR) ---
-      boolean rshiftPressed = InputConstants.isKeyDown(InputConstants.KEY_RSHIFT);
-      if (rshiftPressed && !wasRShiftPressed) {
+      while (openFriendsKey.consumeClick()) {
          if (client.gui.screen() == null) {
             client.gui.setScreen(new FriendListScreen());
          }
       }
-      wasRShiftPressed = rshiftPressed;
    }
 
    private static void handleFriendSystemTick(Minecraft client) {
