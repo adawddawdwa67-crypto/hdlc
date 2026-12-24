@@ -105,3 +105,4 @@ public class FriendListScreen extends Screen {
       return false;
    }
 }
+
