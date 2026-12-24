@@ -19,7 +19,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.FishingRodItem;
@@ -218,8 +217,9 @@ public class Nextech implements ClientModInitializer {
       // --- CONFIRMED: InputConstants.KEY_RSHIFT (cited in LiquidBounce 26.3 PR) ---
       boolean rshiftPressed = InputConstants.isKeyDown(InputConstants.KEY_RSHIFT);
       if (rshiftPressed && !wasRShiftPressed) {
-         if (client.screen == null) {
-            client.setScreen(new FriendListScreen());
+         if (client.gui.screen() == null) {
+    client.gui.setScreen(new FriendListScreen());
+}
          }
       }
       wasRShiftPressed = rshiftPressed;
@@ -375,7 +375,7 @@ public class Nextech implements ClientModInitializer {
             boolean isMace = itemName.contains("mace");
             boolean isSword = itemName.contains("sword");
             boolean isAxe = itemName.contains("axe");
-            return item instanceof AxeItem || item instanceof TridentItem || isMace || isSword || isAxe;
+            return item instanceof TridentItem || isMace || isSword || isAxe;
          }
       }
    }
